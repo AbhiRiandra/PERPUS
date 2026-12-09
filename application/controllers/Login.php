@@ -11,15 +11,12 @@ class Login extends MY_Controller {
 
     public function index()
     {
-        if ($this->session->userdata('id')) {
-            redirect('backend/dashboard');
-        }
-
         $this->form_validation->set_rules('username', 'Username', 'required|trim');
         $this->form_validation->set_rules('password', 'Password', 'required');
 
         if ($this->form_validation->run() == FALSE) {
-            $data['titlePage'] = 'Login Sistem Peminjaman Buku';
+            $data['titlePage']       = 'Login Sistem Peminjaman Buku';
+            $data['active_sessions'] = $this->auth_session->active_sessions();
             $this->loadPartials('login', $data);
         } else {
             $this->proses_login();
@@ -32,25 +29,25 @@ class Login extends MY_Controller {
         $password = $this->input->post('password');
         $user     = $this->Login_model->getUser($username);
 
-        // pesan sengaja sama untuk username/password salah (tidak membocorkan akun mana yang ada)
+        // Pesan sengaja sama untuk username/password salah (tidak membocorkan akun mana yang ada)
         if ($user && password_verify($password, $user['password'])) {
-            $this->session->sess_regenerate(TRUE);
-            $this->session->set_userdata([
-                'id'       => $user['id'],
-                'nama'     => $user['nama'],
-                'username' => $user['username'],
-                'role'     => $user['role'],
-            ]);
-            redirect('backend/dashboard');
+            if ($this->auth_session->login($user)) {
+                redirect($this->auth_session->route('dashboard', $user['role']));
+                return;
+            }
         }
 
         $this->session->set_flashdata('message', '<b>Username atau password salah!</b>');
         redirect('login');
     }
 
-    public function logout()
+    /**
+     * Logout hanya untuk role tertentu (admin atau petugas)
+     * agar tidak memengaruhi sesi role lain yang sedang aktif di tab berbeda.
+     */
+    public function logout($role = NULL)
     {
-        $this->session->sess_destroy();
+        $this->auth_session->logout($role);
         redirect('login');
     }
 }

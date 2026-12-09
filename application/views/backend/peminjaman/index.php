@@ -1,4 +1,4 @@
-<?php $is_admin = $this->session->userdata('role') === 'admin'; ?>
+<?php $is_admin = is_admin(); ?>
 
 <div class="clean-card">
 
@@ -13,7 +13,7 @@
 
     <!-- FILTER BAR -->
     <div class="px-4 py-2 border-bottom bg-light bg-opacity-50">
-        <form method="get" action="<?= base_url('backend/peminjaman') ?>" class="row g-2 align-items-center">
+        <form method="get" action="<?= role_url('peminjaman') ?>" class="row g-2 align-items-center">
             <div class="col-12 col-sm-6 col-lg-3">
                 <select name="status" class="form-select form-select-sm">
                     <option value="">Semua Status</option>
@@ -47,7 +47,7 @@
                     Terapkan
                 </button>
                 <?php if ($status || $id_lokasi): ?>
-                    <a href="<?= base_url('backend/peminjaman') ?>" class="btn btn-light border btn-sm" title="Reset">
+                    <a href="<?= role_url('peminjaman') ?>" class="btn btn-light border btn-sm" title="Reset">
                         <i class="bi bi-arrow-counterclockwise"></i>
                     </a>
                 <?php endif; ?>
@@ -58,7 +58,7 @@
     <!-- TOOLBAR HAPUS MASSAL (KHUSUS ADMIN) -->
     <?php if ($is_admin): ?>
         <?= form_open(
-            'backend/peminjaman/hapus_terpilih',
+            role_route('peminjaman/hapus_terpilih'),
             [
                 'id' => 'formHapusRiwayat',
                 'onsubmit' => "return konfirmasiHapusRiwayat();"
@@ -125,7 +125,7 @@
                             <?php endif; ?>
 
                             <td class="<?= $is_admin ? '' : 'ps-4' ?>">
-                                <a href="<?= base_url('backend/paket/detail/' . (int) $r['id_paket']) ?>" class="text-decoration-none">
+                                <a href="<?= role_url('paket/detail/' . (int) $r['id_paket']) ?>" class="text-decoration-none">
                                     <span class="paket-code-badge"><?= html_escape($r['kode_paket']) ?></span>
                                 </a>
                             </td>

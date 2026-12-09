@@ -1,20 +1,20 @@
 <?php
 $menu = [
-    'dashboard'  => ['backend/dashboard',  'bi-grid',          'Dashboard'],
-    'paket'      => ['backend/paket',      'bi-collection',    'Paket Buku'],
-    'lokasi'     => ['backend/lokasi',     'bi-geo-alt',       'Lokasi / Kelurahan'],
-    'peminjaman' => ['backend/peminjaman', 'bi-clock-history', 'Riwayat Peminjaman'],
+    'dashboard'  => ['dashboard',  'bi-grid',          'Dashboard'],
+    'paket'      => ['paket',      'bi-collection',    'Paket Buku'],
+    'lokasi'     => ['lokasi',     'bi-geo-alt',       'Lokasi / Kelurahan'],
+    'peminjaman' => ['peminjaman', 'bi-clock-history', 'Riwayat Peminjaman'],
 ];
 
-$nama_user = (string) $this->session->userdata('nama');
-$role_user = (string) $this->session->userdata('role');
+$nama_user = (string) auth_user('nama');
+$role_user = (string) auth_user('role');
 ?>
 
 <div class="app-shell">
 
     <!-- DESKTOP SIDEBAR -->
     <aside class="app-sidebar">
-        <a href="<?= base_url('backend/dashboard') ?>" class="sidebar-brand">
+        <a href="<?= role_url('dashboard') ?>" class="sidebar-brand">
             <div class="brand-icon">
                 <i class="bi bi-book"></i>
             </div>
@@ -27,7 +27,7 @@ $role_user = (string) $this->session->userdata('role');
         <ul class="sidebar-menu">
             <?php foreach ($menu as $key => $m): ?>
                 <li>
-                    <a href="<?= base_url($m[0]) ?>" class="<?= $active === $key ? 'active' : '' ?>">
+                    <a href="<?= role_url($m[0]) ?>" class="<?= $active === $key ? 'active' : '' ?>">
                         <i class="bi <?= $m[1] ?>"></i>
                         <span><?= $m[2] ?></span>
                     </a>
@@ -45,7 +45,7 @@ $role_user = (string) $this->session->userdata('role');
                     <div class="text-muted text-uppercase" style="font-size: 0.68rem;"><?= html_escape($role_user) ?></div>
                 </div>
             </div>
-            <a href="<?= base_url('login/logout') ?>" class="btn btn-sm btn-link text-danger p-1" title="Logout" onclick="return confirm('Keluar dari aplikasi?');">
+            <a href="<?= role_url('logout') ?>" class="btn btn-sm btn-link text-danger p-1" title="Logout" onclick="return confirm('Keluar dari sesi <?= html_escape(ucfirst($role_user)) ?>?');">
                 <i class="bi bi-box-arrow-right fs-6"></i>
             </a>
         </div>
@@ -66,7 +66,7 @@ $role_user = (string) $this->session->userdata('role');
             <ul class="sidebar-menu flex-grow-1">
                 <?php foreach ($menu as $key => $m): ?>
                     <li>
-                        <a href="<?= base_url($m[0]) ?>" class="<?= $active === $key ? 'active' : '' ?>">
+                        <a href="<?= role_url($m[0]) ?>" class="<?= $active === $key ? 'active' : '' ?>">
                             <i class="bi <?= $m[1] ?>"></i>
                             <span><?= $m[2] ?></span>
                         </a>
@@ -74,7 +74,7 @@ $role_user = (string) $this->session->userdata('role');
                 <?php endforeach; ?>
             </ul>
             <div class="p-3 border-top">
-                <a href="<?= base_url('login/logout') ?>" class="btn btn-sm btn-outline-danger w-100" onclick="return confirm('Keluar dari aplikasi?');">
+                <a href="<?= role_url('logout') ?>" class="btn btn-sm btn-outline-danger w-100" onclick="return confirm('Keluar dari sesi <?= html_escape(ucfirst($role_user)) ?>?');">
                     <i class="bi bi-box-arrow-right me-1"></i> Logout
                 </a>
             </div>
@@ -94,7 +94,7 @@ $role_user = (string) $this->session->userdata('role');
             <div class="d-flex align-items-center gap-2">
                 <span class="text-muted small d-none d-md-inline">Halo, <strong><?= html_escape($nama_user) ?></strong></span>
                 <span class="badge badge-soft-secondary text-uppercase d-none d-sm-inline"><?= html_escape($role_user) ?></span>
-                <a href="<?= base_url('login/logout') ?>" class="btn btn-sm btn-light border d-none d-sm-inline-flex align-items-center gap-1 text-secondary" onclick="return confirm('Keluar dari aplikasi?');">
+                <a href="<?= role_url('logout') ?>" class="btn btn-sm btn-light border d-none d-sm-inline-flex align-items-center gap-1 text-secondary" onclick="return confirm('Keluar dari sesi <?= html_escape(ucfirst($role_user)) ?>?');">
                     <i class="bi bi-box-arrow-right"></i>
                     <span>Keluar</span>
                 </a>
@@ -102,18 +102,18 @@ $role_user = (string) $this->session->userdata('role');
         </header>
 
         <main class="app-container">
-            <?php if ($this->session->flashdata('success')): ?>
+            <?php $flash_success = role_flash('success'); if ($flash_success): ?>
                 <div class="alert alert-success alert-dismissible fade show border-0 small py-2 px-3 mb-3 d-flex align-items-center" role="alert" style="background: #ecfdf5; color: #047857;">
                     <i class="bi bi-check-circle-fill me-2"></i>
-                    <div class="flex-grow-1"><?= $this->session->flashdata('success') ?></div>
+                    <div class="flex-grow-1"><?= $flash_success ?></div>
                     <button type="button" class="btn-close btn-sm" data-bs-dismiss="alert" aria-label="Close"></button>
                 </div>
             <?php endif; ?>
 
-            <?php if ($this->session->flashdata('error')): ?>
+            <?php $flash_error = role_flash('error'); if ($flash_error): ?>
                 <div class="alert alert-danger alert-dismissible fade show border-0 small py-2 px-3 mb-3 d-flex align-items-center" role="alert" style="background: #fef2f2; color: #b91c1c;">
                     <i class="bi bi-exclamation-triangle-fill me-2"></i>
-                    <div class="flex-grow-1"><?= $this->session->flashdata('error') ?></div>
+                    <div class="flex-grow-1"><?= $flash_error ?></div>
                     <button type="button" class="btn-close btn-sm" data-bs-dismiss="alert" aria-label="Close"></button>
                 </div>
             <?php endif; ?>

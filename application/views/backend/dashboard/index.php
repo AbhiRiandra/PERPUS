@@ -1,9 +1,9 @@
 <?php
 $kartu = [
-    ['Total Paket',   $stat['total_paket'], 'bi-collection',    'primary', 'backend/paket'],
-    ['Tersedia',      $stat['tersedia'],    'bi-check2-circle', 'success', 'backend/paket?status=tersedia'],
-    ['Dipinjam',      $stat['dipinjam'],    'bi-arrow-right',   'info',    'backend/paket?status=dipinjam'],
-    ['Terlambat',     $stat['terlambat'],   'bi-clock-history', 'danger',  'backend/paket?status=terlambat'],
+    ['Total Paket',   $stat['total_paket'], 'bi-collection',    'primary', 'paket'],
+    ['Tersedia',      $stat['tersedia'],    'bi-check2-circle', 'success', 'paket?status=tersedia'],
+    ['Dipinjam',      $stat['dipinjam'],    'bi-arrow-right',   'info',    'paket?status=dipinjam'],
+    ['Terlambat',     $stat['terlambat'],   'bi-clock-history', 'danger',  'paket?status=terlambat'],
 ];
 ?>
 
@@ -11,7 +11,7 @@ $kartu = [
 <div class="row g-3 mb-4">
     <?php foreach ($kartu as $k): ?>
         <div class="col-6 col-md-3">
-            <a href="<?= base_url($k[4]) ?>" class="text-decoration-none">
+            <a href="<?= role_url($k[4]) ?>" class="text-decoration-none">
                 <div class="clean-card p-3 h-100">
                     <div class="d-flex align-items-center justify-content-between mb-2">
                         <span class="text-muted small fw-medium"><?= $k[0] ?></span>
@@ -31,7 +31,7 @@ $kartu = [
         <span class="fw-semibold text-danger small">
             <i class="bi bi-exclamation-circle me-1"></i> <?= count($terlambat) ?> Paket Melewati Jatuh Tempo
         </span>
-        <a href="<?= base_url('backend/peminjaman?status=terlambat') ?>" class="small text-danger text-decoration-none">Lihat Semua &rarr;</a>
+        <a href="<?= role_url('peminjaman?status=terlambat') ?>" class="small text-danger text-decoration-none">Lihat Semua &rarr;</a>
     </div>
     <div class="list-group list-group-flush small">
         <?php foreach ($terlambat as $t): ?>
@@ -42,7 +42,7 @@ $kartu = [
                 </div>
                 <div>
                     <?= badge_jatuh_tempo($t['tgl_jatuh_tempo']) ?>
-                    <a href="<?= base_url('backend/paket/detail/' . $t['id_paket']) ?>" class="btn btn-sm btn-outline-danger py-0 px-2 ms-2">Proses</a>
+                    <a href="<?= role_url('paket/detail/' . $t['id_paket']) ?>" class="btn btn-sm btn-outline-danger py-0 px-2 ms-2">Proses</a>
                 </div>
             </div>
         <?php endforeach; ?>
@@ -98,7 +98,7 @@ $kartu = [
                         <?php endif; ?>
                     </td>
                     <td class="text-end">
-                        <a href="<?= base_url('backend/paket/detail/' . (int) $p['id']) ?>" class="btn btn-sm btn-light border py-1 px-2">
+                        <a href="<?= role_url('paket/detail/' . (int) $p['id']) ?>" class="btn btn-sm btn-light border py-1 px-2">
                             Detail
                         </a>
                     </td>

@@ -28,15 +28,30 @@ class MY_Controller extends CI_Controller {
         $this->load->view('_partials/footer');
     }
 
-    /** Wajib login. Opsional: batasi role. */
+    /**
+     * Wajib login sesuai konteks role di URL (/admin/... atau /petugas/...).
+     * Opsional: batasi role tertentu.
+     */
     protected function require_login($roles = [])
     {
-        if (!$this->session->userdata('id')) {
-            redirect('login');
+        $context = $this->auth_session->current_context();
+
+        // Kompatibilitas URL lama (/backend/...) -> arahkan ke prefix role aktif
+        if ($context === NULL) {
+            $this->_redirect_legacy_backend($roles);
+            return;
         }
-        if (!empty($roles) && !in_array($this->session->userdata('role'), $roles, TRUE)) {
-            $this->session->set_flashdata('error', 'Anda tidak punya akses ke halaman tersebut.');
-            redirect('backend/dashboard');
+
+        $user = $this->auth_session->user($context);
+        if ($user === NULL) {
+            redirect('login');
+            return;
+        }
+
+        if (!empty($roles) && !in_array($user['role'], $roles, TRUE)) {
+            $this->set_flash('error', 'Anda tidak punya akses ke halaman tersebut.');
+            $this->redirect_role('dashboard');
+            return;
         }
     }
 
@@ -46,5 +61,58 @@ class MY_Controller extends CI_Controller {
         if ($this->input->method() !== 'post') {
             show_404();
         }
+    }
+
+    /** ID user aktif pada tab/konteks role saat ini */
+    protected function current_user_id()
+    {
+        return $this->auth_session->id();
+    }
+
+    /** Simpan flash message yang terisolasi untuk role pada tab saat ini */
+    protected function set_flash($type, $message)
+    {
+        $this->auth_session->set_flash($type, $message);
+    }
+
+    /** Redirect relatif terhadap prefix role aktif (/admin/... atau /petugas/...) */
+    protected function redirect_role($path = '')
+    {
+        redirect($this->auth_session->route($path));
+    }
+
+    /** Arahkan akses URL lama /backend/... ke /{role}/... jika ada sesi yang cocok */
+    private function _redirect_legacy_backend($roles = [])
+    {
+        $active      = $this->auth_session->active_sessions();
+        $target_role = NULL;
+
+        if (!empty($roles)) {
+            foreach ($roles as $r) {
+                if (isset($active[$r])) {
+                    $target_role = $r;
+                    break;
+                }
+            }
+        } elseif (count($active) === 1) {
+            $target_role = array_keys($active)[0];
+        }
+
+        if ($target_role === NULL) {
+            redirect('login');
+            return;
+        }
+
+        $uri   = ltrim((string) $this->uri->uri_string(), '/');
+        $path  = preg_replace('#^backend/?#', '', $uri);
+        $path  = $path !== '' ? $path : 'dashboard';
+        $query = $this->input->server('QUERY_STRING');
+        $dest  = $this->auth_session->route($path, $target_role);
+
+        if (!empty($query)) {
+            $dest .= '?' . $query;
+        }
+
+        redirect($dest);
     }
 }

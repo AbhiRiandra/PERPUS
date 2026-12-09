@@ -1,7 +1,7 @@
 <?php $edit = !empty($paket); ?>
 
 <div class="mb-3">
-    <a href="<?= base_url($edit ? 'backend/paket/detail/' . (int) $paket['id'] : 'backend/paket') ?>" class="text-decoration-none text-muted small fw-medium d-inline-flex align-items-center gap-1">
+    <a href="<?= role_url($edit ? 'paket/detail/' . (int) $paket['id'] : 'paket') ?>" class="text-decoration-none text-muted small fw-medium d-inline-flex align-items-center gap-1">
         <i class="bi bi-arrow-left"></i>
         <span>Kembali ke <?= $edit ? 'Detail Paket ' . html_escape($paket['kode']) : 'Paket Buku' ?></span>
     </a>
@@ -18,7 +18,7 @@
             </div>
 
             <div class="card-body p-4">
-                <?= form_open('backend/paket/' . ($edit ? 'update/' . (int) $paket['id'] : 'simpan')) ?>
+                <?= form_open(role_route('paket/' . ($edit ? 'update/' . (int) $paket['id'] : 'simpan'))) ?>
                     <div class="row g-3 mb-3">
                         <div class="col-sm-4">
                             <label class="form-label fw-medium small text-muted">Kode Paket <span class="text-danger">*</span></label>
@@ -39,7 +39,7 @@
                     </div>
 
                     <div class="d-flex justify-content-end gap-2 pt-3 border-top">
-                        <a href="<?= base_url($edit ? 'backend/paket/detail/' . (int) $paket['id'] : 'backend/paket') ?>" class="btn btn-light border px-3">
+                        <a href="<?= role_url($edit ? 'paket/detail/' . (int) $paket['id'] : 'paket') ?>" class="btn btn-light border px-3">
                             Batal
                         </a>
                         <button type="submit" class="btn btn-primary px-4">

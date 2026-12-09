@@ -1,4 +1,4 @@
-<?php $is_admin = $this->session->userdata('role') === 'admin'; ?>
+<?php $is_admin = is_admin(); ?>
 
 <div class="clean-card">
 
@@ -10,7 +10,7 @@
         </div>
 
         <?php if ($is_admin): ?>
-            <a href="<?= base_url('backend/paket/tambah') ?>" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-1">
+            <a href="<?= role_url('paket/tambah') ?>" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-1">
                 <i class="bi bi-plus-lg"></i>
                 <span>Tambah Paket</span>
             </a>
@@ -29,7 +29,7 @@
             ];
             foreach ($filter_status as $v => $label):
             ?>
-                <a href="<?= base_url('backend/paket' . ($v ? '?status=' . $v : '')) ?>"
+                <a href="<?= role_url('paket' . ($v ? '?status=' . $v : '')) ?>"
                    class="filter-pill <?= $status === $v ? 'active' : '' ?>">
                     <?= $label ?>
                 </a>
@@ -77,7 +77,7 @@
 
                                 <!-- NAMA PAKET -->
                                 <td>
-                                    <a href="<?= base_url('backend/paket/detail/' . (int) $p['id']) ?>" class="fw-semibold text-dark text-decoration-none">
+                                    <a href="<?= role_url('paket/detail/' . (int) $p['id']) ?>" class="fw-semibold text-dark text-decoration-none">
                                         <?= html_escape($p['nama']) ?>
                                     </a>
                                     <?php if ($p['deskripsi']): ?>
@@ -108,20 +108,20 @@
                                 <td class="text-end pe-4">
                                     <div class="d-inline-flex align-items-center gap-1">
                                         <?php if ($p['status'] === 'tersedia'): ?>
-                                            <a href="<?= base_url('backend/peminjaman/pinjam/' . (int) $p['id']) ?>"
+                                            <a href="<?= role_url('peminjaman/pinjam/' . (int) $p['id']) ?>"
                                                class="btn btn-sm btn-outline-primary"
                                                title="Pinjamkan">
                                                 Pinjamkan
                                             </a>
                                         <?php else: ?>
-                                            <a href="<?= base_url('backend/peminjaman/oper/' . (int) $p['id']) ?>"
+                                            <a href="<?= role_url('peminjaman/oper/' . (int) $p['id']) ?>"
                                                class="btn btn-sm btn-outline-secondary"
                                                title="Oper ke Lokasi Lain">
                                                 Oper
                                             </a>
                                         <?php endif; ?>
 
-                                        <a href="<?= base_url('backend/paket/detail/' . (int) $p['id']) ?>"
+                                        <a href="<?= role_url('paket/detail/' . (int) $p['id']) ?>"
                                            class="btn btn-sm btn-light border" title="Detail">
                                             <i class="bi bi-chevron-right"></i>
                                         </a>
