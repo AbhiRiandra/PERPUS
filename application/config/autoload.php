@@ -58,7 +58,7 @@ $autoload['packages'] = array();
 |
 |	$autoload['libraries'] = array('user_agent' => 'ua');
 */
-$autoload['libraries'] = array('database', 'session', 
+$autoload['libraries'] = array('database', 'session', 'auth_session',
 'form_validation', 'upload'); 
 
 /*
@@ -97,7 +97,8 @@ $autoload['helper'] = array(
     'form',
     'tanggal',
     'security',
-    'text'
+    'text',
+    'auth'
 );
 
 /*

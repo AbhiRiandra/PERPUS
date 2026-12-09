@@ -1,7 +1,7 @@
 <?php $oper = ($mode === 'oper'); ?>
 
 <div class="mb-3">
-    <a href="<?= base_url('backend/paket/detail/' . (int) $paket['id']) ?>" class="text-decoration-none text-muted small fw-medium d-inline-flex align-items-center gap-1">
+    <a href="<?= role_url('paket/detail/' . (int) $paket['id']) ?>" class="text-decoration-none text-muted small fw-medium d-inline-flex align-items-center gap-1">
         <i class="bi bi-arrow-left"></i>
         <span>Kembali ke Detail Paket <?= html_escape($paket['kode']) ?></span>
     </a>
@@ -26,7 +26,7 @@
                     </div>
                 <?php endif; ?>
 
-                <?= form_open('backend/peminjaman/proses_' . ($oper ? 'oper' : 'pinjam') . '/' . (int) $paket['id']) ?>
+                <?= form_open(role_route('peminjaman/proses_' . ($oper ? 'oper' : 'pinjam') . '/' . (int) $paket['id'])) ?>
                     <div class="mb-3">
                         <label class="form-label fw-medium small text-muted">
                             Lokasi / Kelurahan Tujuan <span class="text-danger">*</span>
@@ -85,7 +85,7 @@
                     </div>
 
                     <div class="d-flex justify-content-end gap-2 pt-3 border-top">
-                        <a href="<?= base_url('backend/paket/detail/' . (int) $paket['id']) ?>" class="btn btn-light border px-3">
+                        <a href="<?= role_url('paket/detail/' . (int) $paket['id']) ?>" class="btn btn-light border px-3">
                             Batal
                         </a>
                         <button type="submit" class="btn btn-primary px-4">

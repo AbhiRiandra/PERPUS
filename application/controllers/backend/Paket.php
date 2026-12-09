@@ -25,8 +25,8 @@ class Paket extends MY_Controller {
     {
         $paket = $this->Paket_model->get_by_id($id);
         if (!$paket) {
-            $this->session->set_flashdata('error', 'Paket tidak ditemukan!');
-            redirect('backend/paket');
+            $this->set_flash('error', 'Paket tidak ditemukan!');
+            $this->redirect_role('paket');
         }
         $data['title']     = 'Paket ' . $paket['kode'];
         $data['titlePage'] = $data['title'];
@@ -55,8 +55,8 @@ class Paket extends MY_Controller {
         }
         $kode = strtoupper(trim($this->input->post('kode', TRUE)));
         if ($this->Paket_model->kode_exists($kode)) {
-            $this->session->set_flashdata('error', 'Kode paket <strong>' . html_escape($kode) . '</strong> sudah dipakai!');
-            redirect('backend/paket/tambah');
+            $this->set_flash('error', 'Kode paket <strong>' . html_escape($kode) . '</strong> sudah dipakai!');
+            $this->redirect_role('paket/tambah');
         }
         $this->Paket_model->insert([
             'kode'      => $kode,
@@ -64,8 +64,8 @@ class Paket extends MY_Controller {
             'deskripsi' => $this->input->post('deskripsi', TRUE),
         ]);
         $id = $this->db->insert_id();
-        $this->session->set_flashdata('success', 'Paket berhasil dibuat. Sekarang isi daftar bukunya (tambah satu per satu atau impor CSV).');
-        redirect('backend/paket/detail/' . $id);
+        $this->set_flash('success', 'Paket berhasil dibuat. Sekarang isi daftar bukunya (tambah satu per satu atau impor CSV).');
+        $this->redirect_role('paket/detail/' . $id);
     }
 
     public function edit($id = 0)
@@ -73,8 +73,8 @@ class Paket extends MY_Controller {
         $this->require_login(['admin']);
         $paket = $this->Paket_model->get_by_id($id);
         if (!$paket) {
-            $this->session->set_flashdata('error', 'Paket tidak ditemukan!');
-            redirect('backend/paket');
+            $this->set_flash('error', 'Paket tidak ditemukan!');
+            $this->redirect_role('paket');
         }
         $data['title']     = 'Edit Paket';
         $data['titlePage'] = $data['title'];
@@ -87,24 +87,24 @@ class Paket extends MY_Controller {
         $this->require_login(['admin']);
         $this->require_post();
         if (!$this->Paket_model->get_by_id($id)) {
-            $this->session->set_flashdata('error', 'Paket tidak ditemukan!');
-            redirect('backend/paket');
+            $this->set_flash('error', 'Paket tidak ditemukan!');
+            $this->redirect_role('paket');
         }
         if (!$this->_validasi()) {
             return $this->edit($id);
         }
         $kode = strtoupper(trim($this->input->post('kode', TRUE)));
         if ($this->Paket_model->kode_exists($kode, $id)) {
-            $this->session->set_flashdata('error', 'Kode paket sudah dipakai paket lain!');
-            redirect('backend/paket/edit/' . (int) $id);
+            $this->set_flash('error', 'Kode paket sudah dipakai paket lain!');
+            $this->redirect_role('paket/edit/' . (int) $id);
         }
         $this->Paket_model->update($id, [
             'kode'      => $kode,
             'nama'      => $this->input->post('nama', TRUE),
             'deskripsi' => $this->input->post('deskripsi', TRUE),
         ]);
-        $this->session->set_flashdata('success', 'Paket berhasil diperbarui!');
-        redirect('backend/paket/detail/' . (int) $id);
+        $this->set_flash('success', 'Paket berhasil diperbarui!');
+        $this->redirect_role('paket/detail/' . (int) $id);
     }
 
     public function delete($id = 0)
@@ -113,16 +113,16 @@ class Paket extends MY_Controller {
         $this->require_post();
         $paket = $this->Paket_model->get_by_id($id);
         if (!$paket) {
-            $this->session->set_flashdata('error', 'Paket tidak ditemukan!');
+            $this->set_flash('error', 'Paket tidak ditemukan!');
         } elseif ($paket['status'] === 'dipinjam') {
-            $this->session->set_flashdata('error', 'Paket sedang dipinjam. Tarik dulu sebelum dihapus.');
+            $this->set_flash('error', 'Paket sedang dipinjam. Tarik dulu sebelum dihapus.');
         } elseif ($this->Paket_model->punya_riwayat($id)) {
-            $this->session->set_flashdata('error', 'Paket punya riwayat peminjaman sehingga tidak bisa dihapus (agar laporan tetap utuh).');
+            $this->set_flash('error', 'Paket punya riwayat peminjaman sehingga tidak bisa dihapus (agar laporan tetap utuh).');
         } else {
             $this->Paket_model->delete($id);
-            $this->session->set_flashdata('success', 'Paket beserta daftar bukunya berhasil dihapus!');
+            $this->set_flash('success', 'Paket beserta daftar bukunya berhasil dihapus!');
         }
-        redirect('backend/paket');
+        $this->redirect_role('paket');
     }
 
     private function _validasi()

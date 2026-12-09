@@ -1,4 +1,4 @@
-<?php $is_admin = $this->session->userdata('role') === 'admin'; ?>
+<?php $is_admin = is_admin(); ?>
 
 <div class="clean-card">
 
@@ -13,7 +13,7 @@
             <input type="search" id="cariLokasi" class="form-control form-control-sm" style="width: 220px;" placeholder="Cari nama lokasi atau PJ...">
 
             <?php if ($is_admin): ?>
-                <a href="<?= base_url('backend/lokasi/tambah') ?>" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-1">
+                <a href="<?= role_url('lokasi/tambah') ?>" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-1">
                     <i class="bi bi-plus-lg"></i>
                     <span>Tambah Lokasi</span>
                 </a>
@@ -46,7 +46,7 @@
                                     <div class="fw-semibold text-dark mb-1">Belum ada lokasi terdaftar</div>
                                     <div class="text-muted small mb-3">Tambahkan kelurahan atau titik baca untuk mulai mendistribusikan paket buku.</div>
                                     <?php if ($is_admin): ?>
-                                        <a href="<?= base_url('backend/lokasi/tambah') ?>" class="btn btn-sm btn-primary">
+                                        <a href="<?= role_url('lokasi/tambah') ?>" class="btn btn-sm btn-primary">
                                             Tambah Lokasi Pertama
                                         </a>
                                     <?php endif; ?>
@@ -99,14 +99,14 @@
                                 <?php if ($is_admin): ?>
                                     <td class="text-end pe-4">
                                         <div class="d-inline-flex align-items-center gap-1">
-                                            <a href="<?= base_url('backend/lokasi/edit/' . (int) $l['id']) ?>"
+                                            <a href="<?= role_url('lokasi/edit/' . (int) $l['id']) ?>"
                                                class="btn btn-sm btn-light border"
                                                title="Edit Lokasi">
                                                 Edit
                                             </a>
 
                                             <?= form_open(
-                                                'backend/lokasi/delete/' . (int) $l['id'],
+                                                role_route('lokasi/delete/' . (int) $l['id']),
                                                 [
                                                     'class' => 'd-inline',
                                                     'onsubmit' => "return confirm('Hapus lokasi ini?');"

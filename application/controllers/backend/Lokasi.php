@@ -46,12 +46,12 @@ class Lokasi extends MY_Controller {
         }
         $nama = trim($this->input->post('nama_lokasi', TRUE));
         if ($this->Lokasi_model->nama_exists($nama)) {
-            $this->session->set_flashdata('error', 'Lokasi <strong>' . html_escape($nama) . '</strong> sudah terdaftar!');
-            redirect('backend/lokasi/tambah');
+            $this->set_flash('error', 'Lokasi <strong>' . html_escape($nama) . '</strong> sudah terdaftar!');
+            $this->redirect_role('lokasi/tambah');
         }
         $ok = $this->Lokasi_model->insert($this->_data($nama));
-        $this->session->set_flashdata($ok ? 'success' : 'error', $ok ? 'Lokasi berhasil ditambahkan!' : 'Gagal menambahkan lokasi.');
-        redirect('backend/lokasi');
+        $this->set_flash($ok ? 'success' : 'error', $ok ? 'Lokasi berhasil ditambahkan!' : 'Gagal menambahkan lokasi.');
+        $this->redirect_role('lokasi');
     }
 
     public function edit($id = 0)
@@ -59,8 +59,8 @@ class Lokasi extends MY_Controller {
         $this->require_login(['admin']);
         $lokasi = $this->Lokasi_model->get_by_id($id);
         if (!$lokasi) {
-            $this->session->set_flashdata('error', 'Lokasi tidak ditemukan!');
-            redirect('backend/lokasi');
+            $this->set_flash('error', 'Lokasi tidak ditemukan!');
+            $this->redirect_role('lokasi');
         }
         $data['title']     = 'Edit Lokasi';
         $data['titlePage'] = $data['title'];
@@ -74,20 +74,20 @@ class Lokasi extends MY_Controller {
         $this->require_login(['admin']);
         $this->require_post();
         if (!$this->Lokasi_model->get_by_id($id)) {
-            $this->session->set_flashdata('error', 'Lokasi tidak ditemukan!');
-            redirect('backend/lokasi');
+            $this->set_flash('error', 'Lokasi tidak ditemukan!');
+            $this->redirect_role('lokasi');
         }
         if (!$this->_validasi()) {
             return $this->edit($id);
         }
         $nama = trim($this->input->post('nama_lokasi', TRUE));
         if ($this->Lokasi_model->nama_exists($nama, $id)) {
-            $this->session->set_flashdata('error', 'Nama lokasi sudah dipakai lokasi lain!');
-            redirect('backend/lokasi/edit/' . (int) $id);
+            $this->set_flash('error', 'Nama lokasi sudah dipakai lokasi lain!');
+            $this->redirect_role('lokasi/edit/' . (int) $id);
         }
         $ok = $this->Lokasi_model->update($id, $this->_data($nama));
-        $this->session->set_flashdata($ok ? 'success' : 'error', $ok ? 'Lokasi berhasil diperbarui!' : 'Gagal memperbarui lokasi.');
-        redirect('backend/lokasi');
+        $this->set_flash($ok ? 'success' : 'error', $ok ? 'Lokasi berhasil diperbarui!' : 'Gagal memperbarui lokasi.');
+        $this->redirect_role('lokasi');
     }
 
     public function delete($id = 0)
@@ -95,14 +95,14 @@ class Lokasi extends MY_Controller {
         $this->require_login(['admin']);
         $this->require_post();
         if (!$this->Lokasi_model->get_by_id($id)) {
-            $this->session->set_flashdata('error', 'Lokasi tidak ditemukan!');
+            $this->set_flash('error', 'Lokasi tidak ditemukan!');
         } elseif ($this->Lokasi_model->punya_riwayat($id)) {
-            $this->session->set_flashdata('error', 'Lokasi tidak bisa dihapus karena sudah punya riwayat peminjaman.');
+            $this->set_flash('error', 'Lokasi tidak bisa dihapus karena sudah punya riwayat peminjaman.');
         } else {
             $this->Lokasi_model->delete($id);
-            $this->session->set_flashdata('success', 'Lokasi berhasil dihapus!');
+            $this->set_flash('success', 'Lokasi berhasil dihapus!');
         }
-        redirect('backend/lokasi');
+        $this->redirect_role('lokasi');
     }
 
     private function _validasi()

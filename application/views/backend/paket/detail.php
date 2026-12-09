@@ -1,23 +1,23 @@
 <?php
-$is_admin = $this->session->userdata('role') === 'admin';
+$is_admin = is_admin();
 $dipinjam = $paket['status'] === 'dipinjam';
 ?>
 
 <!-- NAVIGASI KEMBALI & AKSI ATAS -->
 <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-    <a href="<?= base_url('backend/paket') ?>" class="text-decoration-none text-muted small fw-medium d-inline-flex align-items-center gap-1">
+    <a href="<?= role_url('paket') ?>" class="text-decoration-none text-muted small fw-medium d-inline-flex align-items-center gap-1">
         <i class="bi bi-arrow-left"></i>
         <span>Kembali ke Paket Buku</span>
     </a>
 
     <?php if ($is_admin): ?>
         <div class="d-flex align-items-center gap-2">
-            <a href="<?= base_url('backend/paket/edit/' . (int) $paket['id']) ?>" class="btn btn-sm btn-light border">
+            <a href="<?= role_url('paket/edit/' . (int) $paket['id']) ?>" class="btn btn-sm btn-light border">
                 <i class="bi bi-pencil me-1 text-muted"></i>Edit Paket
             </a>
 
             <?= form_open(
-                'backend/paket/delete/' . (int) $paket['id'],
+                role_route('paket/delete/' . (int) $paket['id']),
                 [
                     'class' => 'd-inline',
                     'onsubmit' => "return confirm('Hapus paket ini beserta seluruh daftar bukunya?');"
@@ -86,7 +86,7 @@ $dipinjam = $paket['status'] === 'dipinjam';
                         </div>
 
                         <div class="d-flex flex-wrap gap-2">
-                            <a href="<?= base_url('backend/peminjaman/oper/' . (int) $paket['id']) ?>" class="btn btn-outline-secondary btn-sm flex-fill">
+                            <a href="<?= role_url('peminjaman/oper/' . (int) $paket['id']) ?>" class="btn btn-outline-secondary btn-sm flex-fill">
                                 <i class="bi bi-arrow-left-right me-1"></i>Oper
                             </a>
                             <button type="button" class="btn btn-outline-primary btn-sm flex-fill" data-bs-toggle="modal" data-bs-target="#modalPerpanjang">
@@ -103,7 +103,7 @@ $dipinjam = $paket['status'] === 'dipinjam';
                             <span class="badge badge-soft-success mb-1">Tersedia</span>
                             <div class="small text-muted">Paket tersimpan di perpustakaan dan siap dipinjamkan.</div>
                         </div>
-                        <a href="<?= base_url('backend/peminjaman/pinjam/' . (int) $paket['id']) ?>" class="btn btn-primary btn-sm flex-shrink-0">
+                        <a href="<?= role_url('peminjaman/pinjam/' . (int) $paket['id']) ?>" class="btn btn-primary btn-sm flex-shrink-0">
                             Pinjamkan Paket
                         </a>
                     </div>
@@ -141,7 +141,7 @@ $dipinjam = $paket['status'] === 'dipinjam';
             <div class="collapse mb-3" id="formTambahBuku">
                 <div class="p-3 rounded-3 border bg-light bg-opacity-50">
                     <div class="fw-semibold text-dark small mb-2">Tambah Judul Buku Baru</div>
-                    <?= form_open('backend/buku/simpan/' . (int) $paket['id'], ['class' => 'row g-2']) ?>
+                    <?= form_open(role_route('buku/simpan/' . (int) $paket['id']), ['class' => 'row g-2']) ?>
                         <div class="col-md-12">
                             <input name="judul" class="form-control form-control-sm" placeholder="Judul buku lengkap *" required maxlength="255">
                         </div>
@@ -212,7 +212,7 @@ $dipinjam = $paket['status'] === 'dipinjam';
                                 <?php if ($is_admin): ?>
                                     <td class="text-end pe-3">
                                         <?= form_open(
-                                            'backend/buku/delete/' . (int) $b['id'],
+                                            role_route('buku/delete/' . (int) $b['id']),
                                             [
                                                 'class' => 'd-inline',
                                                 'onsubmit' => "return confirm('Hapus buku ini?');"
@@ -294,7 +294,7 @@ $dipinjam = $paket['status'] === 'dipinjam';
 <div class="modal fade" id="modalTarik" tabindex="-1" aria-labelledby="modalTarikLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 shadow">
-            <?= form_open('backend/peminjaman/proses_tarik/' . (int) $paket['id']) ?>
+            <?= form_open(role_route('peminjaman/proses_tarik/' . (int) $paket['id'])) ?>
                 <div class="modal-header border-bottom">
                     <h6 class="modal-title fw-bold" id="modalTarikLabel">Tarik Paket <?= html_escape($paket['kode']) ?></h6>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
@@ -328,7 +328,7 @@ $dipinjam = $paket['status'] === 'dipinjam';
 <div class="modal fade" id="modalPerpanjang" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 shadow">
-            <?= form_open('backend/peminjaman/proses_perpanjang/' . (int) $paket['id']) ?>
+            <?= form_open(role_route('peminjaman/proses_perpanjang/' . (int) $paket['id'])) ?>
                 <div class="modal-header border-bottom">
                     <h6 class="modal-title fw-bold">Perpanjang Masa Pinjam</h6>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
@@ -366,7 +366,7 @@ $dipinjam = $paket['status'] === 'dipinjam';
 <div class="modal fade" id="modalImport" tabindex="-1" aria-labelledby="modalImportLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 shadow">
-            <?= form_open_multipart('backend/buku/import/' . (int) $paket['id']) ?>
+            <?= form_open_multipart(role_route('buku/import/' . (int) $paket['id'])) ?>
                 <div class="modal-header border-bottom">
                     <h6 class="modal-title fw-bold" id="modalImportLabel">Impor Daftar Buku dari CSV</h6>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
@@ -377,7 +377,7 @@ $dipinjam = $paket['status'] === 'dipinjam';
                         <div class="fw-semibold text-dark mb-1">Format Kolom CSV:</div>
                         <code class="d-block mb-2">judul, penulis, penerbit, tahun, kategori</code>
                         <div class="text-muted mb-2">Kolom <strong>judul</strong> wajib terisi.</div>
-                        <a href="<?= base_url('backend/buku/template') ?>" class="btn btn-sm btn-outline-primary py-1">
+                        <a href="<?= role_url('buku/template') ?>" class="btn btn-sm btn-outline-primary py-1">
                             <i class="bi bi-download me-1"></i>Unduh Template CSV
                         </a>
                     </div>

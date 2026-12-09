@@ -19,8 +19,8 @@ class Buku extends MY_Controller {
         $this->form_validation->set_rules('judul', 'Judul', 'required|trim|max_length[255]', ['required' => '%s tidak boleh kosong.']);
         $this->form_validation->set_rules('tahun', 'Tahun', 'trim|exact_length[4]|numeric');
         if ($this->form_validation->run() == FALSE) {
-            $this->session->set_flashdata('error', strip_tags(validation_errors()));
-            redirect('backend/paket/detail/' . $paket['id']);
+            $this->set_flash('error', strip_tags(validation_errors()));
+            $this->redirect_role('paket/detail/' . $paket['id']);
         }
 
         $this->Buku_model->insert([
@@ -31,8 +31,8 @@ class Buku extends MY_Controller {
             'tahun'    => $this->input->post('tahun', TRUE) ?: NULL,
             'kategori' => $this->input->post('kategori', TRUE),
         ]);
-        $this->session->set_flashdata('success', 'Buku ditambahkan ke Paket ' . html_escape($paket['kode']) . '.');
-        redirect('backend/paket/detail/' . $paket['id']);
+        $this->set_flash('success', 'Buku ditambahkan ke Paket ' . html_escape($paket['kode']) . '.');
+        $this->redirect_role('paket/detail/' . $paket['id']);
     }
 
     public function delete($id = 0)
@@ -40,12 +40,12 @@ class Buku extends MY_Controller {
         $this->require_post();
         $buku = $this->Buku_model->get_by_id($id);
         if (!$buku) {
-            $this->session->set_flashdata('error', 'Buku tidak ditemukan!');
-            redirect('backend/paket');
+            $this->set_flash('error', 'Buku tidak ditemukan!');
+            $this->redirect_role('paket');
         }
         $this->Buku_model->delete($id);
-        $this->session->set_flashdata('success', 'Buku dihapus dari paket.');
-        redirect('backend/paket/detail/' . $buku['id_paket']);
+        $this->set_flash('success', 'Buku dihapus dari paket.');
+        $this->redirect_role('paket/detail/' . $buku['id_paket']);
     }
 
     /** Impor ratusan judul sekaligus dari file CSV */
@@ -53,16 +53,16 @@ class Buku extends MY_Controller {
     {
         $this->require_post();
         $paket = $this->_paket($id_paket);
-        $back  = 'backend/paket/detail/' . $paket['id'];
+        $back  = 'paket/detail/' . $paket['id'];
 
         if (empty($_FILES['file_csv']['tmp_name']) || $_FILES['file_csv']['error'] !== UPLOAD_ERR_OK) {
-            $this->session->set_flashdata('error', 'Pilih file CSV terlebih dahulu.');
-            redirect($back);
+            $this->set_flash('error', 'Pilih file CSV terlebih dahulu.');
+            $this->redirect_role($back);
         }
         $ext = strtolower(pathinfo($_FILES['file_csv']['name'], PATHINFO_EXTENSION));
         if ($ext !== 'csv' || $_FILES['file_csv']['size'] > 2 * 1024 * 1024) {
-            $this->session->set_flashdata('error', 'File harus berformat .csv dan maksimal 2 MB.');
-            redirect($back);
+            $this->set_flash('error', 'File harus berformat .csv dan maksimal 2 MB.');
+            $this->redirect_role($back);
         }
 
         $fh = fopen($_FILES['file_csv']['tmp_name'], 'r');
@@ -93,8 +93,8 @@ class Buku extends MY_Controller {
         fclose($fh);
 
         if (empty($rows)) {
-            $this->session->set_flashdata('error', 'Tidak ada data buku yang terbaca. Pastikan kolom pertama berisi judul.');
-            redirect($back);
+            $this->set_flash('error', 'Tidak ada data buku yang terbaca. Pastikan kolom pertama berisi judul.');
+            $this->redirect_role($back);
         }
 
         $this->db->trans_start();
@@ -105,11 +105,11 @@ class Buku extends MY_Controller {
         $this->db->trans_complete();
 
         if ($this->db->trans_status()) {
-            $this->session->set_flashdata('success', $n . ' judul berhasil diimpor ke Paket ' . html_escape($paket['kode']) . ($skip ? " ($skip baris kosong dilewati)" : '') . '.');
+            $this->set_flash('success', $n . ' judul berhasil diimpor ke Paket ' . html_escape($paket['kode']) . ($skip ? " ($skip baris kosong dilewati)" : '') . '.');
         } else {
-            $this->session->set_flashdata('error', 'Impor gagal, tidak ada data yang diubah.');
+            $this->set_flash('error', 'Impor gagal, tidak ada data yang diubah.');
         }
-        redirect($back);
+        $this->redirect_role($back);
     }
 
     /** Unduh contoh format CSV */
@@ -126,8 +126,8 @@ class Buku extends MY_Controller {
     {
         $paket = $this->Paket_model->get_by_id($id);
         if (!$paket) {
-            $this->session->set_flashdata('error', 'Paket tidak ditemukan!');
-            redirect('backend/paket');
+            $this->set_flash('error', 'Paket tidak ditemukan!');
+            $this->redirect_role('paket');
         }
         return $paket;
     }

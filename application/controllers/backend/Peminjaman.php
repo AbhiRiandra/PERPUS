@@ -28,66 +28,49 @@ class Peminjaman extends MY_Controller {
         $this->render('backend/peminjaman/index', $data, 'peminjaman');
     }
 
+    /**
+     * Hapus beberapa riwayat peminjaman yang dipilih.
+     * Hanya admin yang boleh menghapus.
+     */
+    public function hapus_terpilih()
+    {
+        $this->require_login(['admin']);
+        $this->require_post();
 
-/**
- * Hapus beberapa riwayat peminjaman yang dipilih.
- * Hanya admin yang boleh menghapus.
- */
-public function hapus_terpilih()
-{
-    $this->require_login(['admin']);
-    $this->require_post();
+        $ids = $this->input->post('riwayat_ids');
 
-    $ids = $this->input->post('riwayat_ids');
-
-    if (!is_array($ids) || empty($ids)) {
-        $this->session->set_flashdata(
-            'error',
-            'Pilih minimal satu riwayat yang ingin dihapus.'
-        );
-        redirect('backend/peminjaman');
-        return;
-    }
-
-    // Validasi ID dan hilangkan duplikasi.
-    $ids = array_values(array_unique(array_filter(
-        array_map('intval', $ids),
-        function ($id) {
-            return $id > 0;
+        if (!is_array($ids) || empty($ids)) {
+            $this->set_flash('error', 'Pilih minimal satu riwayat yang ingin dihapus.');
+            $this->redirect_role('peminjaman');
+            return;
         }
-    )));
 
-    if (empty($ids)) {
-        $this->session->set_flashdata(
-            'error',
-            'Data riwayat yang dipilih tidak valid.'
-        );
-        redirect('backend/peminjaman');
-        return;
+        // Validasi ID dan hilangkan duplikasi.
+        $ids = array_values(array_unique(array_filter(
+            array_map('intval', $ids),
+            function ($id) {
+                return $id > 0;
+            }
+        )));
+
+        if (empty($ids)) {
+            $this->set_flash('error', 'Data riwayat yang dipilih tidak valid.');
+            $this->redirect_role('peminjaman');
+            return;
+        }
+
+        $jumlah = $this->Peminjaman_model->hapus_riwayat_selesai($ids);
+
+        if ($jumlah === FALSE) {
+            $this->set_flash('error', 'Gagal menghapus riwayat peminjaman.');
+        } elseif ($jumlah > 0) {
+            $this->set_flash('success', $jumlah . ' riwayat peminjaman berhasil dihapus.');
+        } else {
+            $this->set_flash('error', 'Tidak ada riwayat selesai yang dapat dihapus dari pilihan tersebut.');
+        }
+
+        $this->redirect_role('peminjaman');
     }
-
-    $jumlah = $this->Peminjaman_model->hapus_riwayat_selesai($ids);
-
-    if ($jumlah === FALSE) {
-        $this->session->set_flashdata(
-            'error',
-            'Gagal menghapus riwayat peminjaman.'
-        );
-    } elseif ($jumlah > 0) {
-        $this->session->set_flashdata(
-            'success',
-            $jumlah . ' riwayat peminjaman berhasil dihapus.'
-        );
-    } else {
-        $this->session->set_flashdata(
-            'error',
-            'Tidak ada riwayat selesai yang dapat dihapus dari pilihan tersebut.'
-        );
-    }
-
-    redirect('backend/peminjaman');
-}
-
 
     /** Form: pinjamkan paket yang tersedia ke sebuah lokasi */
     public function pinjam($id_paket = 0)
@@ -112,7 +95,7 @@ public function hapus_terpilih()
             $this->input->post('tanggal'),
             $this->_jatuh_tempo(),
             $this->input->post('catatan', TRUE),
-            $this->session->userdata('id')
+            $this->current_user_id()
         );
         $this->_selesai($r, "Paket {$paket['kode']} berhasil dipinjamkan. Posisi paket otomatis diperbarui.", $paket['id']);
     }
@@ -140,7 +123,7 @@ public function hapus_terpilih()
             $this->input->post('tanggal'),
             $this->_jatuh_tempo(),
             $this->input->post('catatan', TRUE),
-            $this->session->userdata('id')
+            $this->current_user_id()
         );
         $this->_selesai($r, "Paket {$paket['kode']} berhasil dioper. Riwayat lama ditutup dan riwayat baru dibuat otomatis.", $paket['id']);
     }
@@ -152,7 +135,7 @@ public function hapus_terpilih()
         $paket = $this->_paket($id_paket);
         $tgl = $this->input->post('tanggal');
         if (!$this->_tgl_valid($tgl)) { $tgl = date('Y-m-d'); }
-        $r = $this->Peminjaman_model->tarik($paket['id'], $tgl, trim($this->input->post('catatan', TRUE)), $this->session->userdata('id'));
+        $r = $this->Peminjaman_model->tarik($paket['id'], $tgl, trim($this->input->post('catatan', TRUE)), $this->current_user_id());
         $this->_selesai($r, "Paket {$paket['kode']} sudah ditarik kembali ke perpustakaan dan berstatus tersedia.", $paket['id']);
     }
 
@@ -190,8 +173,8 @@ public function hapus_terpilih()
     {
         $paket = $this->Paket_model->get_by_id($id);
         if (!$paket) {
-            $this->session->set_flashdata('error', 'Paket tidak ditemukan!');
-            redirect('backend/paket');
+            $this->set_flash('error', 'Paket tidak ditemukan!');
+            $this->redirect_role('paket');
         }
         return $paket;
     }
@@ -228,16 +211,16 @@ public function hapus_terpilih()
     private function _selesai($hasil, $pesan_sukses, $id_paket)
     {
         if ($hasil === TRUE) {
-            $this->session->set_flashdata('success', $pesan_sukses);
+            $this->set_flash('success', $pesan_sukses);
         } else {
-            $this->session->set_flashdata('error', $hasil);
+            $this->set_flash('error', $hasil);
         }
-        redirect('backend/paket/detail/' . (int) $id_paket);
+        $this->redirect_role('paket/detail/' . (int) $id_paket);
     }
 
     private function _gagal($pesan, $id_paket)
     {
-        $this->session->set_flashdata('error', $pesan);
-        redirect('backend/paket/detail/' . (int) $id_paket);
+        $this->set_flash('error', $pesan);
+        $this->redirect_role('paket/detail/' . (int) $id_paket);
     }
 }

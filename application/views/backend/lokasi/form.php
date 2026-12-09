@@ -1,7 +1,7 @@
 <?php $edit = !empty($lokasi); ?>
 
 <div class="mb-3">
-    <a href="<?= base_url('backend/lokasi') ?>" class="text-decoration-none text-muted small fw-medium d-inline-flex align-items-center gap-1">
+    <a href="<?= role_url('lokasi') ?>" class="text-decoration-none text-muted small fw-medium d-inline-flex align-items-center gap-1">
         <i class="bi bi-arrow-left"></i>
         <span>Kembali ke Lokasi</span>
     </a>
@@ -18,7 +18,7 @@
             </div>
 
             <div class="card-body p-4">
-                <?= form_open('backend/lokasi/' . ($edit ? 'update/' . (int) $lokasi['id'] : 'simpan')) ?>
+                <?= form_open(role_route('lokasi/' . ($edit ? 'update/' . (int) $lokasi['id'] : 'simpan'))) ?>
                     <div class="row g-3 mb-3">
                         <div class="col-md-8">
                             <label class="form-label fw-medium small text-muted">Nama Lokasi / Kelurahan <span class="text-danger">*</span></label>
@@ -56,7 +56,7 @@
                     </div>
 
                     <div class="d-flex justify-content-end gap-2 pt-3 border-top">
-                        <a href="<?= base_url('backend/lokasi') ?>" class="btn btn-light border px-3">
+                        <a href="<?= role_url('lokasi') ?>" class="btn btn-light border px-3">
                             Batal
                         </a>
                         <button type="submit" class="btn btn-primary px-4">
