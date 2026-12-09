@@ -47,3 +47,4 @@ if (!function_exists('role_flash')) {
         return $CI->auth_session->get_flash($type);
     }
 }
+

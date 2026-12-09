@@ -4,18 +4,29 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 /**
  * Auth_session
  *
- * Mengelola sesi login independen per role (admin & petugas) agar kedua akun
- * dapat login bersamaan di tab berbeda dalam satu browser maupun perangkat berbeda
- * tanpa saling menimpa atau memengaruhi status login/logout satu sama lain.
+ * Mengelola sesi login independen per role (admin & petugas) menggunakan
+ * signed HttpOnly cookie terpisah untuk masing-masing role (perpus_auth_admin
+ * dan perpus_auth_petugas).
+ *
+ * Keunggulan:
+ * - Admin (/admin/*) dan Petugas (/petugas/*) dapat login bersamaan di tab
+ *   berbeda dalam satu browser maupun di perangkat berbeda tanpa saling menimpa.
+ * - Login atau logout salah satu role tidak pernah memengaruhi sesi role lain.
+ * - Stateless & aman (HMAC-SHA256 + HttpOnly), sehingga tidak mudah ter-logout
+ *   saat dijalankan di lingkungan serverless seperti Vercel maupun localhost.
  */
 class Auth_session {
 
     const SUPPORTED_ROLES = ['admin', 'petugas'];
-    const SESSION_PREFIX  = 'auth_';
+    const COOKIE_PREFIX   = 'perpus_auth_';
     const FLASH_PREFIX    = 'flash_';
+    const DEFAULT_TTL     = 604800; // 7 hari
 
     /** @var CI_Controller */
     private $CI;
+
+    /** @var array Cache user hasil dekode per role dalam satu request */
+    private $cache = [];
 
     public function __construct()
     {
@@ -44,16 +55,25 @@ class Auth_session {
     public function login(array $user)
     {
         $role = isset($user['role']) ? strtolower((string) $user['role']) : '';
-        if (!$this->is_valid_role($role)) {
+        if (!$this->is_valid_role($role) || empty($user['id'])) {
             return FALSE;
         }
 
-        $this->CI->session->set_userdata($this->session_key($role), [
+        $ttl     = $this->ttl();
+        $payload = [
             'id'       => (int) $user['id'],
             'nama'     => (string) $user['nama'],
             'username' => (string) $user['username'],
             'role'     => $role,
-        ]);
+            'exp'      => time() + $ttl,
+        ];
+
+        $token       = $this->encode_token($payload);
+        $cookie_name = $this->cookie_name($role);
+
+        $this->write_cookie($cookie_name, $token, $payload['exp']);
+        $_COOKIE[$cookie_name] = $token;
+        $this->cache[$role]    = $payload;
 
         return TRUE;
     }
@@ -67,9 +87,13 @@ class Auth_session {
     public function logout($role = NULL)
     {
         $target = $this->resolve_role($role);
-        if ($target !== NULL) {
-            $this->CI->session->unset_userdata($this->session_key($target));
+        if ($target === NULL) {
+            return;
         }
+
+        $cookie_name = $this->cookie_name($target);
+        $this->write_cookie($cookie_name, '', time() - 3600);
+        unset($_COOKIE[$cookie_name], $this->cache[$target]);
     }
 
     /** Ambil data user aktif untuk role tertentu (default: konteks URL saat ini). */
@@ -80,12 +104,16 @@ class Auth_session {
             return NULL;
         }
 
-        $data = $this->CI->session->userdata($this->session_key($target));
-        if (!is_array($data) || empty($data['id']) || ($data['role'] ?? '') !== $target) {
-            return NULL;
+        if (array_key_exists($target, $this->cache)) {
+            return $this->cache[$target];
         }
 
-        return $data;
+        $cookie_name = $this->cookie_name($target);
+        $raw_token   = isset($_COOKIE[$cookie_name]) ? (string) $_COOKIE[$cookie_name] : '';
+        $decoded     = $this->decode_token($raw_token, $target);
+
+        $this->cache[$target] = $decoded;
+        return $decoded;
     }
 
     /** Ambil satu field dari data user aktif. */
@@ -154,6 +182,8 @@ class Auth_session {
         return $this->CI->session->flashdata($this->flash_key($type, $role));
     }
 
+    // ------------------------------------------------------------------ private
+
     private function resolve_role($role = NULL)
     {
         if ($role !== NULL) {
@@ -163,9 +193,9 @@ class Auth_session {
         return $this->current_context();
     }
 
-    private function session_key($role)
+    private function cookie_name($role)
     {
-        return self::SESSION_PREFIX . $role;
+        return self::COOKIE_PREFIX . $role;
     }
 
     private function flash_key($type, $role = NULL)
@@ -174,5 +204,86 @@ class Auth_session {
         return $target !== NULL
             ? self::FLASH_PREFIX . $target . '_' . $type
             : (string) $type;
+    }
+
+    private function ttl()
+    {
+        $configured = (int) $this->CI->config->item('sess_expiration');
+        return $configured > 0 ? $configured : self::DEFAULT_TTL;
+    }
+
+    private function secret_key()
+    {
+        $key = (string) $this->CI->config->item('encryption_key');
+        if ($key === '') {
+            $key = getenv('APP_ENCRYPTION_KEY') ?: 'sipustaka_mataram_2026_auth_secret_key_v1';
+        }
+        return $key;
+    }
+
+    private function encode_token(array $payload)
+    {
+        $json = json_encode($payload);
+        $body = rtrim(strtr(base64_encode($json), '+/', '-_'), '=');
+        $sig  = hash_hmac('sha256', $body, $this->secret_key());
+        return $body . '.' . $sig;
+    }
+
+    private function decode_token($token, $expected_role)
+    {
+        if ($token === '' || strpos($token, '.') === FALSE) {
+            return NULL;
+        }
+
+        list($body, $sig) = explode('.', $token, 2);
+        $expected_sig = hash_hmac('sha256', $body, $this->secret_key());
+
+        if (!hash_equals($expected_sig, $sig)) {
+            return NULL;
+        }
+
+        $padded = strtr($body, '-_', '+/') . str_repeat('=', (4 - strlen($body) % 4) % 4);
+        $json   = base64_decode($padded, TRUE);
+        if ($json === FALSE) {
+            return NULL;
+        }
+
+        $data = json_decode($json, TRUE);
+        if (!is_array($data) || empty($data['id']) || empty($data['exp'])) {
+            return NULL;
+        }
+
+        if ((int) $data['exp'] < time()) {
+            return NULL;
+        }
+
+        if (($data['role'] ?? '') !== $expected_role) {
+            return NULL;
+        }
+
+        return [
+            'id'       => (int) $data['id'],
+            'nama'     => (string) ($data['nama'] ?? ''),
+            'username' => (string) ($data['username'] ?? ''),
+            'role'     => $expected_role,
+        ];
+    }
+
+    private function write_cookie($name, $value, $expires)
+    {
+        if (PHP_SAPI === 'cli' || headers_sent()) {
+            return;
+        }
+
+        $is_https = (!empty($_SERVER['HTTPS']) && strtolower((string) $_SERVER['HTTPS']) !== 'off')
+            || (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && strtolower((string) $_SERVER['HTTP_X_FORWARDED_PROTO']) === 'https');
+
+        setcookie($name, $value, [
+            'expires'  => (int) $expires,
+            'path'     => '/',
+            'secure'   => $is_https,
+            'httponly' => TRUE,
+            'samesite' => 'Lax',
+        ]);
     }
 }

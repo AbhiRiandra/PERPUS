@@ -60,8 +60,8 @@ $route['translate_uri_dashes'] = FALSE;
 | Memungkinkan Admin (/admin/...) dan Petugas (/petugas/...) login
 | bersamaan di tab berbeda dalam satu browser tanpa konflik sesi.
 */
-$route['(admin|petugas)']                                 = 'backend/dashboard/index';
-$route['(admin|petugas)/logout']                          = 'login/logout/$1';
-$route['(admin|petugas)/([a-z0-9_-]+)']                   = 'backend/$2/index';
-$route['(admin|petugas)/([a-z0-9_-]+)/([a-z0-9_-]+)']     = 'backend/$2/$3';
+$route['(admin|petugas)']                                  = 'backend/dashboard/index';
+$route['(admin|petugas)/logout']                           = 'login/logout/$1';
+$route['(admin|petugas)/([a-z0-9_-]+)']                    = 'backend/$2/index';
+$route['(admin|petugas)/([a-z0-9_-]+)/([a-z0-9_-]+)']      = 'backend/$2/$3';
 $route['(admin|petugas)/([a-z0-9_-]+)/([a-z0-9_-]+)/(.+)'] = 'backend/$2/$3/$4';
