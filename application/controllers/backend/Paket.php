@@ -39,7 +39,7 @@ class Paket extends MY_Controller {
 
     public function tambah()
     {
-        $this->require_login(['admin']);
+        $this->require_login(['admin', 'petugas']);
         $data['title']     = 'Tambah Paket';
         $data['titlePage'] = $data['title'];
         $data['paket']     = NULL;
@@ -48,7 +48,7 @@ class Paket extends MY_Controller {
 
     public function simpan()
     {
-        $this->require_login(['admin']);
+        $this->require_login(['admin', 'petugas']);
         $this->require_post();
         if (!$this->_validasi()) {
             return $this->tambah();
@@ -70,7 +70,7 @@ class Paket extends MY_Controller {
 
     public function edit($id = 0)
     {
-        $this->require_login(['admin']);
+        $this->require_login(['admin', 'petugas']);
         $paket = $this->Paket_model->get_by_id($id);
         if (!$paket) {
             $this->set_flash('error', 'Paket tidak ditemukan!');
@@ -84,7 +84,7 @@ class Paket extends MY_Controller {
 
     public function update($id = 0)
     {
-        $this->require_login(['admin']);
+        $this->require_login(['admin', 'petugas']);
         $this->require_post();
         if (!$this->Paket_model->get_by_id($id)) {
             $this->set_flash('error', 'Paket tidak ditemukan!');
@@ -109,7 +109,7 @@ class Paket extends MY_Controller {
 
     public function delete($id = 0)
     {
-        $this->require_login(['admin']);
+        $this->require_login(['admin', 'petugas']);
         $this->require_post();
         $paket = $this->Paket_model->get_by_id($id);
         if (!$paket) {

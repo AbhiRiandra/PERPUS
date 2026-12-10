@@ -83,14 +83,14 @@ if (!function_exists('ci_env')) {
     }
 }
 
-$is_vercel = (getenv('VERCEL') == '1' || isset($_SERVER['VERCEL']));
-
-$db_host   = ci_env('DB_HOST', $is_vercel ? 'aws-0-ap-south-1.pooler.supabase.com' : 'localhost');
-$db_port   = ci_env('DB_PORT', $is_vercel ? 5432 : 3306);
-$db_user   = ci_env('DB_USER', $is_vercel ? 'postgres.ighznhsxsphhmokyuipw' : 'root');
-$db_pass   = ci_env('DB_PASS', $is_vercel ? 'Bima_2023.gg' : '');
-$db_name   = ci_env('DB_NAME', $is_vercel ? 'postgres' : 'db_perpus_kelurahan');
-$db_driver = ci_env('DB_DRIVER', $is_vercel ? 'postgre' : 'mysqli');
+// Selalu gunakan Supabase PostgreSQL (baik di lokal maupun Vercel)
+// agar tidak ada data yang tersimpan di database lokal.
+$db_host   = ci_env('DB_HOST', 'aws-0-ap-south-1.pooler.supabase.com');
+$db_port   = ci_env('DB_PORT', 5432);
+$db_user   = ci_env('DB_USER', 'postgres.ighznhsxsphhmokyuipw');
+$db_pass   = ci_env('DB_PASS', 'Bima_2023.gg');
+$db_name   = ci_env('DB_NAME', 'postgres');
+$db_driver = ci_env('DB_DRIVER', 'postgre');
 
 $is_postgre = (
     $db_driver === 'postgre' ||

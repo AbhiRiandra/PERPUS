@@ -1,13 +1,24 @@
 <?php
-$menu = [
-    'dashboard'  => ['dashboard',  'bi-grid',          'Dashboard'],
-    'paket'      => ['paket',      'bi-collection',    'Paket Buku'],
-    'lokasi'     => ['lokasi',     'bi-geo-alt',       'Lokasi / Kelurahan'],
-    'peminjaman' => ['peminjaman', 'bi-clock-history', 'Riwayat Peminjaman'],
-];
-
 $nama_user = (string) auth_user('nama');
 $role_user = (string) auth_user('role');
+$badge_permintaan = isset($badge_permintaan) ? (int) $badge_permintaan : 0;
+$badge_verifikasi = isset($badge_verifikasi) ? (int) $badge_verifikasi : 0;
+
+$menu = [
+    'dashboard'  => ['dashboard',  'bi-grid',          'Dashboard', 0],
+];
+if ($role_user === 'petugas') {
+    $menu['permintaan'] = ['permintaan', 'bi-inbox', 'Permintaan Pinjam', $badge_permintaan];
+}
+$menu['paket']      = ['paket',      'bi-collection',    'Paket Buku', 0];
+$menu['lokasi']     = ['lokasi',     'bi-geo-alt',       'Lokasi / Kelurahan', 0];
+$menu['peminjaman'] = ['peminjaman', 'bi-clock-history', 'Riwayat Peminjaman', 0];
+$menu['pengguna']   = [
+    'pengguna',
+    'bi-people',
+    $role_user === 'admin' ? 'Akun & Verifikasi' : 'Akun Kelurahan',
+    $role_user === 'admin' ? $badge_verifikasi : 0,
+];
 ?>
 
 <div class="app-shell">
@@ -27,9 +38,14 @@ $role_user = (string) auth_user('role');
         <ul class="sidebar-menu">
             <?php foreach ($menu as $key => $m): ?>
                 <li>
-                    <a href="<?= role_url($m[0]) ?>" class="<?= $active === $key ? 'active' : '' ?>">
-                        <i class="bi <?= $m[1] ?>"></i>
-                        <span><?= $m[2] ?></span>
+                    <a href="<?= role_url($m[0]) ?>" class="<?= $active === $key ? 'active' : '' ?> justify-content-between">
+                        <span class="d-inline-flex align-items-center gap-2">
+                            <i class="bi <?= $m[1] ?>"></i>
+                            <span><?= $m[2] ?></span>
+                        </span>
+                        <?php if (!empty($m[3])): ?>
+                            <span class="badge rounded-pill bg-danger" style="font-size: 0.7rem;"><?= (int) $m[3] ?></span>
+                        <?php endif; ?>
                     </a>
                 </li>
             <?php endforeach; ?>

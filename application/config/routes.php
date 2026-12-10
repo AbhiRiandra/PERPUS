@@ -49,9 +49,31 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 | Examples:	my-controller/index	-> my_controller/index
 |		my-controller/my-method	-> my_controller/my_method
 */
-$route['default_controller'] = 'login';
+$route['default_controller'] = 'katalog';
 $route['404_override'] = '';
 $route['translate_uri_dashes'] = FALSE;
+
+/*
+| -------------------------------------------------------------------------
+| Publik: Katalog Paket & Pendaftaran Kelurahan
+| -------------------------------------------------------------------------
+*/
+$route['katalog']                                          = 'katalog/index';
+$route['katalog/detail/(:num)']                            = 'katalog/detail/$1';
+$route['daftar']                                           = 'login/daftar';
+
+/*
+| -------------------------------------------------------------------------
+| Role Kelurahan (sesi independen di /kelurahan/*)
+| -------------------------------------------------------------------------
+*/
+$route['kelurahan']                                        = 'katalog/index';
+$route['kelurahan/logout']                                 = 'login/logout/kelurahan';
+$route['kelurahan/katalog']                                = 'katalog/index';
+$route['kelurahan/katalog/detail/(:num)']                  = 'katalog/detail/$1';
+$route['kelurahan/permintaan']                             = 'kelurahan_permintaan/index';
+$route['kelurahan/permintaan/ajukan/(:num)']               = 'kelurahan_permintaan/ajukan/$1';
+$route['kelurahan/permintaan/batalkan/(:num)']             = 'kelurahan_permintaan/batalkan/$1';
 
 /*
 | -------------------------------------------------------------------------

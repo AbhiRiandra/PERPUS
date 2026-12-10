@@ -21,6 +21,19 @@ class MY_Controller extends CI_Controller {
     public function render($view, $data = [], $active = 'dashboard')
     {
         $data['active'] = $active;
+        $role = $this->auth_session->role();
+
+        // Badge notifikasi sidebar (tanpa tabel notifikasi terpisah)
+        $data['badge_permintaan'] = 0;
+        $data['badge_verifikasi'] = 0;
+        if ($role === 'petugas') {
+            $this->load->model('Permintaan_model');
+            $data['badge_permintaan'] = (int) $this->Permintaan_model->jumlah_menunggu();
+        } elseif ($role === 'admin') {
+            $this->load->model('User_model');
+            $data['badge_verifikasi'] = (int) $this->User_model->jumlah_kelurahan_menunggu();
+        }
+
         $this->load->view('_partials/headers', $data);
         $this->load->view('_partials/layout_open', $data);
         $this->load->view($view, $data);
@@ -50,7 +63,8 @@ class MY_Controller extends CI_Controller {
 
         if (!empty($roles) && !in_array($user['role'], $roles, TRUE)) {
             $this->set_flash('error', 'Anda tidak punya akses ke halaman tersebut.');
-            $this->redirect_role('dashboard');
+            $fallback = $user['role'] === 'kelurahan' ? 'katalog' : 'dashboard';
+            $this->redirect_role($fallback);
             return;
         }
     }

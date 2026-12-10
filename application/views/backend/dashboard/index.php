@@ -24,6 +24,50 @@ $kartu = [
     <?php endforeach; ?>
 </div>
 
+<!-- NOTIFIKASI PERMINTAAN BARU (PETUGAS) -->
+<?php if (is_petugas()): ?>
+<div class="clean-card p-3 mb-4 d-flex justify-content-between align-items-center flex-wrap gap-2" style="border-left: 3px solid #2563eb;">
+    <div class="d-flex align-items-center gap-3">
+        <div class="stat-icon stat-icon-primary">
+            <i class="bi bi-inbox"></i>
+        </div>
+        <div>
+            <div class="fw-semibold text-dark small">Permintaan Baru dari Kelurahan</div>
+            <div class="text-muted small">
+                <?php if (!empty($permintaan_menunggu)): ?>
+                    Terdapat <strong class="text-primary"><?= (int) $permintaan_menunggu ?> permintaan pinjam</strong> yang menunggu diproses.
+                <?php else: ?>
+                    Belum ada permintaan pinjam baru yang menunggu diproses.
+                <?php endif; ?>
+            </div>
+        </div>
+    </div>
+    <a href="<?= role_url('permintaan') ?>" class="btn btn-sm <?= !empty($permintaan_menunggu) ? 'btn-primary' : 'btn-light border' ?>">
+        Lihat Permintaan &rarr;
+    </a>
+</div>
+<?php endif; ?>
+
+<!-- NOTIFIKASI VERIFIKASI KELURAHAN (ADMIN) -->
+<?php if (is_admin() && !empty($verifikasi_menunggu)): ?>
+<div class="clean-card p-3 mb-4 d-flex justify-content-between align-items-center flex-wrap gap-2" style="border-left: 3px solid #f59e0b;">
+    <div class="d-flex align-items-center gap-3">
+        <div class="stat-icon stat-icon-warning">
+            <i class="bi bi-person-check"></i>
+        </div>
+        <div>
+            <div class="fw-semibold text-dark small">Pendaftaran Akun Kelurahan Menunggu Verifikasi</div>
+            <div class="text-muted small">
+                Ada <strong class="text-dark"><?= (int) $verifikasi_menunggu ?> akun kelurahan</strong> baru yang perlu diverifikasi.
+            </div>
+        </div>
+    </div>
+    <a href="<?= role_url('pengguna?status=menunggu') ?>" class="btn btn-sm btn-primary">
+        Verifikasi Sekarang &rarr;
+    </a>
+</div>
+<?php endif; ?>
+
 <!-- PERINGATAN TERLAMBAT (JIKA ADA) -->
 <?php if (!empty($terlambat)): ?>
 <div class="clean-card mb-4" style="border-left: 3px solid #ef4444;">

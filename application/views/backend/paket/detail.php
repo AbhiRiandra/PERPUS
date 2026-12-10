@@ -1,5 +1,5 @@
 <?php
-$is_admin = is_admin();
+$is_admin = is_admin() || is_petugas();
 $dipinjam = $paket['status'] === 'dipinjam';
 ?>
 

@@ -1,4 +1,4 @@
-<?php $is_admin = is_admin(); ?>
+<?php $is_admin = is_admin() || is_petugas(); ?>
 
 <div class="clean-card">
 

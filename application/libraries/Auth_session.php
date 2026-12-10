@@ -17,7 +17,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
  */
 class Auth_session {
 
-    const SUPPORTED_ROLES = ['admin', 'petugas'];
+    const SUPPORTED_ROLES = ['admin', 'petugas', 'kelurahan'];
     const COOKIE_PREFIX   = 'perpus_auth_';
     const FLASH_PREFIX    = 'flash_';
     const DEFAULT_TTL     = 604800; // 7 hari
@@ -61,11 +61,12 @@ class Auth_session {
 
         $ttl     = $this->ttl();
         $payload = [
-            'id'       => (int) $user['id'],
-            'nama'     => (string) $user['nama'],
-            'username' => (string) $user['username'],
-            'role'     => $role,
-            'exp'      => time() + $ttl,
+            'id'        => (int) $user['id'],
+            'nama'      => (string) $user['nama'],
+            'username'  => (string) $user['username'],
+            'role'      => $role,
+            'id_lokasi' => isset($user['id_lokasi']) && $user['id_lokasi'] !== NULL ? (int) $user['id_lokasi'] : NULL,
+            'exp'       => time() + $ttl,
         ];
 
         $token       = $this->encode_token($payload);
@@ -123,20 +124,20 @@ class Auth_session {
         return ($user !== NULL && array_key_exists($key, $user)) ? $user[$key] : NULL;
     }
 
-    public function id($role = NULL)       { return $this->field('id', $role); }
-    public function nama($role = NULL)     { return $this->field('nama', $role); }
-    public function username($role = NULL) { return $this->field('username', $role); }
-    public function role($role = NULL)     { return $this->field('role', $role); }
+    public function id($role = NULL)        { return $this->field('id', $role); }
+    public function nama($role = NULL)      { return $this->field('nama', $role); }
+    public function username($role = NULL)  { return $this->field('username', $role); }
+    public function role($role = NULL)      { return $this->field('role', $role); }
+    public function id_lokasi($role = NULL) { return $this->field('id_lokasi', $role); }
 
     public function is_logged_in($role = NULL)
     {
         return $this->user($role) !== NULL;
     }
 
-    public function is_admin()
-    {
-        return $this->role() === 'admin';
-    }
+    public function is_admin()     { return $this->role() === 'admin'; }
+    public function is_petugas()   { return $this->role() === 'petugas'; }
+    public function is_kelurahan() { return $this->role() === 'kelurahan'; }
 
     /** Daftar semua sesi role yang sedang aktif di browser ini. */
     public function active_sessions()
@@ -262,10 +263,11 @@ class Auth_session {
         }
 
         return [
-            'id'       => (int) $data['id'],
-            'nama'     => (string) ($data['nama'] ?? ''),
-            'username' => (string) ($data['username'] ?? ''),
-            'role'     => $expected_role,
+            'id'        => (int) $data['id'],
+            'nama'      => (string) ($data['nama'] ?? ''),
+            'username'  => (string) ($data['username'] ?? ''),
+            'role'      => $expected_role,
+            'id_lokasi' => isset($data['id_lokasi']) && $data['id_lokasi'] !== NULL ? (int) $data['id_lokasi'] : NULL,
         ];
     }
 

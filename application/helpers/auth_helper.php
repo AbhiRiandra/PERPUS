@@ -21,6 +21,24 @@ if (!function_exists('is_admin')) {
     }
 }
 
+if (!function_exists('is_petugas')) {
+    /** Cek apakah tab/konteks role saat ini adalah petugas. */
+    function is_petugas()
+    {
+        $CI =& get_instance();
+        return $CI->auth_session->is_petugas();
+    }
+}
+
+if (!function_exists('is_kelurahan')) {
+    /** Cek apakah tab/konteks role saat ini adalah kelurahan. */
+    function is_kelurahan()
+    {
+        $CI =& get_instance();
+        return $CI->auth_session->is_kelurahan();
+    }
+}
+
 if (!function_exists('role_route')) {
     /** Kembalikan relative route berprefix role (untuk form_open / redirect). */
     function role_route($path = '', $role = NULL)

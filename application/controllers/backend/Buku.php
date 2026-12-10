@@ -7,7 +7,7 @@ class Buku extends MY_Controller {
     public function __construct()
     {
         parent::__construct();
-        $this->require_login(['admin']);
+        $this->require_login(['admin', 'petugas']);
         $this->load->model(['Paket_model', 'Buku_model']);
     }
 
