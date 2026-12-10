@@ -1,7 +1,7 @@
 <?php
 $menu = [
     'dashboard'  => ['dashboard',  'bi-grid',          'Dashboard'],
-    'paket'      => ['paket',      'bi-collection',    'Paket Buku Saya'],
+    'paket'      => ['paket',      'bi-collection',    'Paket Buku'],
     'lokasi'     => ['lokasi',     'bi-geo-alt',       'Lokasi / Kelurahan'],
     'peminjaman' => ['peminjaman', 'bi-clock-history', 'Riwayat Peminjaman'],
 ];
