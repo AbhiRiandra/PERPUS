@@ -1,16 +1,9 @@
 <?php
 $menu = [
-<<<<<<< HEAD
     'dashboard'  => ['dashboard',  'bi-grid',          'Dashboard'],
-    'paket'      => ['paket',      'bi-collection',    'Paket Buku'],
+    'paket'      => ['paket',      'bi-collection',    'Paket Buku Saya'],
     'lokasi'     => ['lokasi',     'bi-geo-alt',       'Lokasi / Kelurahan'],
     'peminjaman' => ['peminjaman', 'bi-clock-history', 'Riwayat Peminjaman'],
-=======
-    'dashboard'  => ['backend/dashboard',  'bi-speedometer2',    'Dashboard'],
-    'paket'      => ['backend/paket',      'bi-collection',      'Paket Buku Saya'],
-    'lokasi'     => ['backend/lokasi',     'bi-geo-alt',         'Lokasi / Kelurahan'],
-    'peminjaman' => ['backend/peminjaman', 'bi-clock-history',   'Riwayat Peminjaman'],
->>>>>>> 2d9e287 (perubahan sidebar paket buku)
 ];
 
 $nama_user = (string) auth_user('nama');
