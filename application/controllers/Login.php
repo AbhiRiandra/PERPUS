@@ -15,8 +15,7 @@ class Login extends MY_Controller {
         $this->form_validation->set_rules('password', 'Password', 'required');
 
         if ($this->form_validation->run() == FALSE) {
-            $data['titlePage']       = 'Login Sistem Peminjaman Buku';
-            $data['active_sessions'] = $this->auth_session->active_sessions();
+            $data['titlePage'] = 'Login Sistem Peminjaman Buku';
             $this->loadPartials('login', $data);
         } else {
             $this->proses_login();

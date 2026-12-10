@@ -91,7 +91,8 @@ class User_model extends CI_Model
         if (in_array($status, ['menunggu', 'aktif', 'ditolak'], TRUE)) {
             $this->db->where('user.status_akun', $status);
         }
-        $this->db->order_by("CASE user.status_akun WHEN 'menunggu' THEN 1 WHEN 'aktif' THEN 2 ELSE 3 END", '', FALSE);
+        $user_table = $this->db->protect_identifiers('user');
+        $this->db->order_by("CASE {$user_table}.status_akun WHEN 'menunggu' THEN 1 WHEN 'aktif' THEN 2 ELSE 3 END", '', FALSE);
         $this->db->order_by('lokasi.nama_lokasi', 'ASC');
         return $this->db->get()->result_array();
     }

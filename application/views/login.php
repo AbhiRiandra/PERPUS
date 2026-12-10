@@ -22,20 +22,6 @@
             </div>
         <?php endif; ?>
 
-        <?php if (!empty($active_sessions)): ?>
-            <div class="mb-3 p-2 rounded-3 bg-light border">
-                <div class="text-muted mb-1" style="font-size: 0.75rem;">Sesi aktif di browser ini:</div>
-                <div class="d-flex flex-wrap gap-1">
-                    <?php foreach ($active_sessions as $r => $u): ?>
-                        <?php $dest = ($r === 'kelurahan') ? 'katalog' : 'dashboard'; ?>
-                        <a href="<?= role_url($dest, $r) ?>" class="btn btn-sm btn-outline-primary py-1 px-2" style="font-size: 0.78rem;">
-                            <?= html_escape($u['nama']) ?> (<?= html_escape(ucfirst($r)) ?>) &rarr;
-                        </a>
-                    <?php endforeach; ?>
-                </div>
-            </div>
-        <?php endif; ?>
-
         <?= form_open('login/index') ?>
             <div class="mb-3">
                 <label for="username" class="form-label small fw-semibold text-secondary">Username</label>
@@ -53,7 +39,7 @@
                     </button>
                 </div>
                 <div class="form-text text-muted" style="font-size: 0.75rem;">
-                    Lupa password? Hubungi Petugas atau Admin DIARPUS untuk reset.
+                    Lupa password?
                 </div>
             </div>
 
